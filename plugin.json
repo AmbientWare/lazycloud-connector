@@ -1,0 +1,34 @@
+{
+  "name": "lazycloud",
+  "version": "0.2.0",
+  "description": "Skills for building, running and deploying Python on LazyCloud's cloud CPUs and GPUs with the lazycloud CLI.",
+  "author": {
+    "name": "AmbientWare",
+    "url": "https://lazycloud.dev"
+  },
+  "homepage": "https://docs.lazycloud.dev/getting-started/agents",
+  "repository": "https://github.com/AmbientWare/lazycloud-connector",
+  "license": "MIT",
+  "keywords": [
+    "lazycloud",
+    "deploy",
+    "gpu",
+    "python",
+    "serverless"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "LazyCloud",
+        "shortDescription": "Skills for building on LazyCloud with its CLI.",
+        "longDescription": "Skills that teach a coding agent to write LazyCloud functions, HTTP endpoints, web apps, pods and sandboxes, run and deploy them with the lazycloud CLI, read their logs, and test and ship the project.",
+        "developerName": "AmbientWare",
+        "category": "Developer Tools",
+        "websiteURL": "https://lazycloud.dev",
+        "privacyPolicyURL": "https://lazycloud.dev/legal/privacy",
+        "termsOfServiceURL": "https://lazycloud.dev/legal/terms",
+        "logo": "./.claude-plugin/icon.png"
+      }
+    }
+  }
+}

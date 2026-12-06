@@ -1,0 +1,15 @@
+{
+  "name": "lazycloud",
+  "description": "Skills for building on LazyCloud.",
+  "owner": {
+    "name": "AmbientWare",
+    "url": "https://lazycloud.dev"
+  },
+  "plugins": [
+    {
+      "name": "lazycloud",
+      "source": "./",
+      "description": "Skills for building, running and deploying Python on LazyCloud with its CLI."
+    }
+  ]
+}
