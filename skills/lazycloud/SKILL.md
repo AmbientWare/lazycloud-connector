@@ -52,12 +52,12 @@ Every command is `uv run lazycloud`, the project's own copy of the CLI. Where
 it's missing, `uv add lazycloud-client` adds it as a project dependency. Tell
 the person that and add it once they agree.
 
-`uv run lazycloud stack init` is optional and the person starts it. It needs
-no sign-in, adds the project rules to `AGENTS.md` and copies these skills
-into `.agents/skills`, so agents that read that folder follow them too. Where
-the project's `AGENTS.md` has no LazyCloud rules, say what the command
-changes and offer it. Run it only after the person says yes, and carry on
-without it when they say no.
+`uv run lazycloud stack init` is optional and the person decides. It needs
+no sign-in, adds the project rules to `AGENTS.md`, copies these skills into
+`.agents/skills` and links them from `.claude/skills`, so every agent on the
+project follows them. Where the project's `AGENTS.md` has no LazyCloud
+rules, say what the command changes and offer it. Run it only after the
+person says yes, and carry on without it when they say no.
 
 ## Signing in
 

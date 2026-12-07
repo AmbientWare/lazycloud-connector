@@ -14,8 +14,9 @@ Installing the plugin changes nothing in your files. Two things change a
 project, and the agent asks you before either:
 
 - `uv add lazycloud-client` adds the CLI to the project's dependencies.
-- `uv run lazycloud stack init` adds LazyCloud's rules to the project's
-  `AGENTS.md` and copies these skills into `.agents/skills`. It is optional.
+- `uv run lazycloud stack init` adds LazyCloud's rules (`stack/rules.md`) to
+  the project's `AGENTS.md`, copies these skills into `.agents/skills` and
+  links them from `.claude/skills`. It is optional.
 
 ## Install
 
@@ -66,10 +67,6 @@ a deploy and reads results and logs. See the
 | `commits` | Before committing, opening a pull request or cutting a version. |
 | `review` | Before opening a pull request or calling a change done. |
 | `cicd` | Before adding or changing a pipeline, and when a run fails. |
-
-`uv run lazycloud stack init` copies the same skills and the rules in
-`stack/rules.md` into a project, for agents that read `.agents/skills`. The
-agent runs it only when you ask or agree.
 
 ## License
 
