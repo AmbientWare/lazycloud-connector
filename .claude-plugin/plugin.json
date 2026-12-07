@@ -2,7 +2,7 @@
   "name": "lazycloud",
   "displayName": "LazyCloud",
   "version": "0.2.0",
-  "description": "Skills for building, running and deploying Python on LazyCloud's cloud CPUs and GPUs with the lazycloud CLI.",
+  "description": "Skills for building, running and deploying Python on LazyCloud's cloud CPUs and GPUs with the lazycloud CLI. With your approval, the agent can add the CLI to a project and copy these skills and rules into it.",
   "author": {
     "name": "AmbientWare",
     "url": "https://lazycloud.dev"

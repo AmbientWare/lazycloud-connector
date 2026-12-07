@@ -8,6 +8,15 @@ CI.
 It holds skills only: plain Markdown the agent reads when a task calls for
 one. Nothing in this repository runs on your machine or connects to a server.
 
+## What it changes in your project
+
+Installing the plugin changes nothing in your files. Two things change a
+project, and the agent asks you before either:
+
+- `uv add lazycloud-client` adds the CLI to the project's dependencies.
+- `uv run lazycloud stack init` adds LazyCloud's rules to the project's
+  `AGENTS.md` and copies these skills into `.agents/skills`. It is optional.
+
 ## Install
 
 Claude Code and the Claude desktop app:
@@ -58,8 +67,9 @@ a deploy and reads results and logs. See the
 | `review` | Before opening a pull request or calling a change done. |
 | `cicd` | Before adding or changing a pipeline, and when a run fails. |
 
-`uv run lazycloud stack` copies the same skills and the rules in
-`stack/rules.md` into a project, for agents that read `.agents/skills`.
+`uv run lazycloud stack init` copies the same skills and the rules in
+`stack/rules.md` into a project, for agents that read `.agents/skills`. The
+agent runs it only when you ask or agree.
 
 ## License
 
