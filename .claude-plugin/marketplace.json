@@ -9,7 +9,7 @@
     {
       "name": "lazycloud",
       "source": "./",
-      "description": "Skills for building, running and deploying Python on LazyCloud with its CLI. With your approval, the agent can add the CLI to a project and copy these skills and rules into it."
+      "description": "Skills for building, running and deploying Python and Go code on LazyCloud with its CLI. With your approval, the agent can install the CLI, add the SDK to a project and copy these skills and rules into it."
     }
   ]
 }

@@ -1,22 +1,25 @@
 # LazyCloud skills
 
-LazyCloud runs Python on cloud CPUs and GPUs. This plugin gives a coding agent
-the skills for building on it: writing functions, endpoints and apps, running
-and deploying them with the `lazycloud` CLI, reading logs, and shipping through
-CI.
+LazyCloud runs Python and Go code on cloud CPUs and GPUs. This plugin gives a
+coding agent the skills for building on it: writing functions, endpoints and
+apps, running and deploying them with the `lazycloud` CLI, reading logs, and
+shipping through CI.
 
 It holds skills only: plain Markdown the agent reads when a task calls for
 one. Nothing in this repository runs on your machine or connects to a server.
 
 ## What it changes in your project
 
-Installing the plugin changes nothing in your files. Two things change a
-project, and the agent asks you before either:
+Installing the plugin changes nothing in your files. Three things do, and the
+agent asks you before each:
 
-- `uv add lazycloud-client` adds the CLI to the project's dependencies.
-- `uv run lazycloud stack init` adds LazyCloud's rules (`stack/rules.md`) to
-  the project's `AGENTS.md`, copies these skills into `.agents/skills` and
-  links them from `.claude/skills`. It is optional.
+- `uv tool install lazycloud-client` installs the `lazycloud` CLI on your
+  machine, once for every project.
+- `uv add lazycloud-client` or `go get github.com/AmbientWare/lazycloud-go`
+  adds the SDK to the project's dependencies.
+- `lazycloud stack init` adds LazyCloud's rules (`stack/rules.md`) to the
+  project's `AGENTS.md`, copies these skills into `.agents/skills` and links
+  them from `.claude/skills`. It is optional.
 
 ## Install
 
@@ -38,9 +41,9 @@ codex plugin marketplace add AmbientWare/lazycloud-connector
 The skills drive the `lazycloud` CLI, so the agent needs a terminal.
 
 - On your machine (the desktop app, Claude Code, Codex, an editor's agent):
-  add the client with `uv add lazycloud-client`, then run
-  `uv run lazycloud login` once. It opens your browser and keeps the project
-  signed in.
+  install the CLI with `uv tool install lazycloud-client`, then run
+  `lazycloud login` once. It opens your browser and keeps the machine
+  signed in. A Go project also needs Go installed.
 - In a cloud environment: allow outbound access to `lazycloud.dev`,
   `*.lazycloud.dev` and `*.amazonaws.com` (source uploads), and give the
   environment `LAZYCLOUD_TOKEN` and `LAZYCLOUD_WORKSPACE`. Create the token in
