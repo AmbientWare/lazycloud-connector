@@ -17,12 +17,16 @@
 
 ## Tools
 
-- uv owns Python and dependencies: `uv add`, `uv sync`, `uv run`. No
-  `pip install`. Commit `uv.lock`.
-- Ruff formats and lints: `uv run ruff format` and `uv run ruff check --fix`.
-- pytest runs the tests: `uv run pytest`.
-- `uv run lazycloud run` proves a change in the cloud before
-  `uv run lazycloud deploy`.
+| | Python | Go |
+| --- | --- | --- |
+| Dependencies | `uv add`, `uv sync`, never `pip install` | `go get`, `go mod tidy` |
+| Commit | `pyproject.toml`, `uv.lock` | `go.mod`, `go.sum` |
+| Format | `uv run ruff format` | `gofmt -w .` |
+| Lint | `uv run ruff check --fix` | `go vet ./...` |
+| Test | `uv run pytest` | `go test ./...` |
+
+`lazycloud run` proves a change in the cloud before `lazycloud deploy`, in
+either language.
 
 ## Structure
 
@@ -41,16 +45,17 @@
 
 ## Data and configuration
 
-- Pydantic models at every boundary.
+- Typed values at every boundary: Pydantic models in Python, structs in Go.
 - Schema changes go through migrations. A migration that has run is frozen.
 - Filter, sort and paginate in the database. Every list has a limit.
 - Secret values never appear in code, logs, images or git. Code names a
   secret and the workspace holds its value.
-- Read settings in one place. No module-level mutable state.
+- Read settings in one place. No mutable state in module or package
+  variables.
 
 ## Failure
 
-- Never swallow an error. Catch one only to handle it or to add context.
+- Never swallow or ignore an error. Handle it, or pass it on with context.
 - Tell "not found", "not allowed" and "broke" apart, in types and in HTTP
   status codes.
 - Every call to an outside system has a timeout.

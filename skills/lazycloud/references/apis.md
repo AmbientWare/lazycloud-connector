@@ -3,12 +3,6 @@
 ## One route
 
 ```python
-from lazycloud import App
-from pydantic import BaseModel
-
-app = App("page_stats")
-
-
 class AnalysisStarted(BaseModel):
     task_id: str
 
@@ -19,45 +13,59 @@ def analyze(url: str) -> AnalysisStarted:
     return AnalysisStarted(task_id=call.task_id)
 ```
 
-The JSON body maps to the function's arguments, and the returned model is
+```go
+type AnalysisStarted struct {
+	TaskID string `json:"task_id"`
+}
+
+var analyze = app.Endpoint("analyze", func(ctx context.Context, in PageInput) (AnalysisStarted, error) {
+	call, err := analyzePage.Spawn(ctx, in)
+	if err != nil {
+		return AnalysisStarted{}, err
+	}
+	return AnalysisStarted{TaskID: call.ID()}, nil
+}, lazycloud.EndpointOptions{Route: "/analyze", Methods: []string{"POST"}})
+```
+
+The JSON body maps to the function's arguments, and the returned type is
 both the response and the schema typed clients use.
 
 ## Rules
 
-- Return a Pydantic model, never a bare dict. Name `methods` explicitly.
+- Return a declared type, a Pydantic model or a struct, never a bare dict or
+  map. Name `methods` explicitly.
 - Answer fast. Work longer than a few seconds goes to a function with
   `.spawn()`, and the endpoint returns the task ID. The caller collects the
   result with the task ID or a `callback_url`. A request that outlives
-  `timeout_seconds` fails.
-- Keep the token requirement. `authorized=False` makes the URL public, so
-  use it only when your own code checks who is calling, as a webhook
+  the endpoint's timeout fails.
+- Keep the token requirement. Turning `authorized` off makes the URL public,
+  so do it only when your own code checks who is calling, as a webhook
   receiver does by verifying a signature.
 - Validate at the edge. Typed arguments reject bad input before your code
   runs. Check sizes and ranges too.
-- Use status codes that mean what happened, and 5xx only for our failure.
+- Use status codes that mean what happened, and 5xx only for our failure. Set
+  one with a `(body, status)` tuple in Python or `lazycloud.Reply` in Go.
 - Paginate every list, and take a limit with a maximum.
 - A write that a client may retry takes an idempotency key, or is keyed on
   its input so the second call changes nothing.
 - An endpoint calls the logic that owns the feature. It holds no queries and no
   business rules.
-- Several routes, middleware or streaming mean a FastAPI app under
-  `app.asgi(...)`. An endpoint that returns a generator sends it as one
-  body, not as a stream.
+- Several routes, middleware or streaming mean a whole web app. An endpoint
+  sends one body when its function ends.
 
-## FastAPI
+## Web apps
 
 ```python
-from fastapi import FastAPI
-from lazycloud import App, Image
-
-app = App("web_app")
 api = FastAPI()
-
 service = app.asgi(name="service", image=Image().add_python_packages(["fastapi"]))(api)
 ```
 
-Assign the FastAPI app to a module-level name before wrapping it. An app
-built inline fails at import in the container. FastAPI must also be
+```go
+var service = app.Web("service", routes()) // routes returns an http.Handler
+```
+
+In Python, assign the FastAPI app to a module-level name before wrapping it. An
+app built inline fails at import in the container. FastAPI must also be
 installed locally (`uv add fastapi`), because the CLI imports the file.
 ASGI options are `concurrent_requests` and `keep_warm_seconds` where an
 endpoint has `concurrency` and `keep_warm`.
@@ -71,10 +79,11 @@ An endpoint starts as one process serving one request at a time. Past
 
 ## Callers
 
-- The same project: `analyze.request(url)`. It uses the `lazycloud login`
-  sign-in.
-- Another project: `uv run lazycloud app export page_stats` writes a typed
-  client package. Export again after a contract change.
+- The same project: `analyze.request(url)` in Python and
+  `analyze.Request(ctx, in)` in Go. It uses the `lazycloud login` sign-in.
+- Another project: `lazycloud app export page_stats` writes a typed Python
+  client, and `--language go` a Go one. Either calls an app written in either.
+  Export again after a contract change.
 - Anything else: HTTPS with `Authorization: Bearer <access token>`.
 
 ## Callbacks

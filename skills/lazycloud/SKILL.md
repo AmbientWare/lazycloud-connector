@@ -1,31 +1,81 @@
 ---
 name: lazycloud
-description: Run Python in the cloud with LazyCloud - functions on CPUs and GPUs, HTTP APIs, scheduled jobs, web apps and servers. Use when the person wants code run, deployed or hosted, before writing or changing LazyCloud code, and when a deploy or a remote call fails or is slow.
+description: Run Python and Go code in the cloud with LazyCloud - functions on CPUs and GPUs, HTTP APIs, scheduled jobs, web apps and servers. Use when the person wants code run, deployed or hosted, before writing or changing LazyCloud code, and when a deploy or a remote call fails or is slow.
 metadata:
   managed-by: lazycloud stack
 ---
 
 # LazyCloud
 
-LazyCloud runs Python on cloud CPUs and GPUs. You write ordinary Python with
-a decorator on each function, and the `lazycloud` CLI runs it, deploys it and
-shows what happened. You can do all of it yourself from the project's
-terminal: call a function on a GPU, put an API or a web app on a URL, run a
-job on a timer, keep a server up, then read the results and logs.
+LazyCloud runs Python and Go code on cloud CPUs and GPUs. You write ordinary
+functions and register each one on an app with its options, and the
+`lazycloud` CLI runs it, deploys it and shows what happened. You can do all of
+it yourself from the project's terminal: call a function on a GPU, put an API
+or a web app on a URL, run a job on a timer, keep a server up, then read the
+results and logs.
 
-A workload's decorator is its whole definition. Nothing is set in a
-dashboard, so a deploy makes the cloud match the code.
+Use the language the project already has. The same program in each, saved as
+`app.py` or `app.go`:
+
+```python
+from lazycloud import App
+
+app = App("pages")
+
+
+@app.function(memory="512Mi", timeout_seconds=120)
+def count_words(text: str) -> int:
+    return len(text.split())
+```
+
+```go
+package main
+
+import (
+	"context"
+	"strings"
+	"time"
+
+	lazycloud "github.com/AmbientWare/lazycloud-go"
+)
+
+var app = lazycloud.NewApp("pages")
+
+type CountInput struct {
+	Text string `json:"text"`
+}
+
+var countWords = app.Function("count_words", func(ctx context.Context, in CountInput) (int, error) {
+	return len(strings.Fields(in.Text)), nil
+}, lazycloud.FunctionOptions{Memory: "512Mi", Timeout: 2 * time.Minute})
+
+func main() { lazycloud.Main(nil, app) }
+```
+
+A Go handler takes a context and one struct, whose fields are the arguments.
+Options and methods share their names, each in its language's case, so
+`keep_warm` here is `KeepWarm` in Go, and `.spawn()` is `Spawn(ctx, in)`.
+Times are seconds in Python and a `time.Duration` in Go. A Go option whose zero
+value means something is a pointer, as in `Retries: new(0)`.
+
+A workload's options are its whole definition. Nothing is set in a dashboard,
+so a deploy makes the cloud match the code.
 
 ## The loop
 
-1. Call the function directly, or `.local()`. It runs in your process for
-   free, and the decorator's settings don't apply.
-2. `uv run lazycloud run module:function ARGS` makes one real call in a cloud
-   container, which proves those settings.
-3. `uv run lazycloud serve module:handler` keeps a preview up and syncs each
-   saved file. Use it while editing an endpoint.
-4. `uv run lazycloud deploy module` keeps it running. Add `--diff` to preview
-   and `--prune` to remove workloads the code no longer declares.
+1. `.local()` runs the function in your process for free. Its options don't
+   apply.
+2. `lazycloud run app:count_words "some text"` makes one real call in a cloud
+   container, which proves those options.
+3. `lazycloud serve app:NAME` keeps a preview up and syncs each saved file.
+   Use it while editing an endpoint.
+4. `lazycloud deploy` keeps everything in the file named `app` running. Add
+   `--diff` to preview and `--prune` to remove workloads the code no longer
+   declares.
+
+`app:count_words` is a file and the name a workload was registered with.
+`billing.app:count_words` is one in the folder `billing`. Every command is the
+same in both languages.
 
 Add `--json` to `run` and `deploy` when you read the result yourself. Stdout
 is one JSON document and a failure exits nonzero.
@@ -34,13 +84,13 @@ is one JSON document and a failure exits nonzero.
 
 | To | Run |
 | --- | --- |
-| See what is deployed | `uv run lazycloud app list`, `app show NAME` |
-| Pause, resume or delete an app | `uv run lazycloud app pause`, `app resume`, `app delete` |
-| Find a run and its result | `uv run lazycloud task list`, `task show ID`, `task result ID` |
-| Read logs | `uv run lazycloud task logs ID`, `logs --deployment NAME` |
-| Look at running containers | `uv run lazycloud container list` |
-| Move files in volumes | `uv run lazycloud ls`, `cp`, `mv`, `rm` |
-| List secret names | `uv run lazycloud secret list` |
+| See what is deployed | `lazycloud app list`, `app show NAME` |
+| Pause, resume or delete an app | `lazycloud app pause`, `app resume`, `app delete` |
+| Find a run and its result | `lazycloud task list`, `task show ID`, `task result ID` |
+| Read logs | `lazycloud task logs ID`, `logs --deployment NAME` |
+| Look at running containers | `lazycloud container list` |
+| Move files in volumes | `lazycloud ls`, `cp`, `mv`, `rm` |
+| List secret names | `lazycloud secret list` |
 
 `--help` on any command lists its options. The other skills cover how to
 structure, test, review and ship the project; this one covers LazyCloud
@@ -48,11 +98,18 @@ itself.
 
 ## Set up the project
 
-Every command is `uv run lazycloud`, the project's own copy of the CLI. Where
-it's missing, `uv add lazycloud-client` adds it as a project dependency. Tell
-the person that and add it once they agree.
+Two things may be missing. Tell the person what you'd add, and add it once
+they agree.
 
-`uv run lazycloud stack init` is optional and the person decides. It needs
+- The CLI: `uv tool install lazycloud-client` puts `lazycloud` on the path. One
+  copy serves every project and both languages.
+- The SDK: `uv add lazycloud-client` in a Python project, or
+  `go get github.com/AmbientWare/lazycloud-go` in a Go module.
+
+The CLI runs a Python program in the project's own environment, and compiles a
+Go one with the `go` command, so Go has to be installed for that.
+
+`lazycloud stack init` is optional and the person decides. It needs
 no sign-in, adds the project rules to `AGENTS.md`, copies these skills into
 `.agents/skills` and links them from `.claude/skills`, so every agent on the
 project follows them. Where the project's `AGENTS.md` has no LazyCloud
@@ -61,8 +118,8 @@ person says yes, and carry on without it when they say no.
 
 ## Signing in
 
-- `uv run lazycloud workspace list` shows whether this machine is signed in.
-- When it isn't, run `uv run lazycloud login` yourself, in the background
+- `lazycloud workspace list` shows whether this machine is signed in.
+- When it isn't, run `lazycloud login` yourself, in the background
   where your shell would block on it. It prints a link and a code and waits.
   Give the person both, and carry on once the command exits. The sign-in
   then covers every project on the machine.
@@ -73,14 +130,15 @@ person says yes, and carry on without it when they say no.
 
 ## Pick the workload
 
-| Need | Use |
-| --- | --- |
-| Background work, batch jobs, GPU tasks | `@app.function` |
-| The same on a timer | `@app.function(cron=...)`, times in UTC |
-| One HTTP route backed by a function | `@app.endpoint` |
-| A FastAPI or Starlette app, streaming | `app.asgi(...)` |
-| WebSocket messages | `@app.realtime` |
-| A server command you already have | `app.pod(...)` |
+| Need | Python | Go |
+| --- | --- | --- |
+| Background work, batch jobs, GPU tasks | `@app.function` | `app.Function` |
+| The same on a timer, in UTC | the `cron` option | the `Cron` option |
+| One HTTP route backed by a function | `@app.endpoint` | `app.Endpoint` |
+| A whole web app, or streaming | `app.asgi`, for FastAPI or Starlette | `app.Web`, for any `http.Handler` |
+| WebSocket messages | `@app.realtime` | `app.Realtime` |
+| A server command you already have | `app.pod` | `app.Pod` |
+| A container your code drives | `app.sandbox` | `app.Sandbox` |
 
 ## Defaults that surprise
 
@@ -92,7 +150,7 @@ person says yes, and carry on without it when they say no.
 - A function's timeout is long and an endpoint's is short.
 - CPU and memory start tiny. Set both for real work.
 - Capacity is preemptible. A reclaimed call starts over.
-- Endpoints need a bearer token unless `authorized=False`.
+- Endpoints need a bearer token unless `authorized` is off.
 - Arguments and results have a size cap.
 
 The current numbers are in
@@ -100,13 +158,20 @@ The current numbers are in
 
 ## Rules
 
-- Top-level imports must resolve on your machine, because the CLI imports the
-  module. Import a package that only exists in the image inside the function.
-- `Image.from_uv(".")` installs exactly what `uv.lock` pins. Your own code
-  travels by source sync, so editing it never rebuilds the image.
+- The CLI loads your program on your machine to read its apps, and each
+  container loads it again. Keep work out of module level in Python, and out of
+  package variables and `init` in Go.
 - Load models and open clients in `on_start`, once per container, not in the
   function body.
-- Print with `flush=True` so log lines appear as they happen.
+- Your code travels by source sync, so editing it never rebuilds the image.
+  The image holds the system tools it runs.
+- Python packages go in the image too: `Image.from_uv(".")` installs exactly
+  what `uv.lock` pins. Import a package that only exists in the image inside
+  the function.
+- Go packages are compiled into the program, without cgo. Pass the handler's
+  `ctx` to everything it calls. Where one process serves several calls, as an
+  endpoint does, log to `lazycloud.Output(ctx)` or `slog.InfoContext(ctx, ...)`
+  so each line reaches its own call.
 - Staging and production are separate workspaces. `LAZYCLOUD_WORKSPACE`
   picks one in CI.
 
