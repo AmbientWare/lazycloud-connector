@@ -26,8 +26,10 @@ lazycloud.FunctionOptions{Timeout: 10 * time.Minute, Retries: new(2), RetryDelay
   timed out, or lost its container. Code that doesn't load or a failing
   `on_start` fails at once.
 - `RetryPolicy` adds exponential backoff and chooses which failures retry.
-  Use it for flaky networks. Leave timeouts out of it when a timeout means
-  the input is too large.
+  Use it for flaky networks. Leave `timeout` out of its `retry_on` when a
+  timeout means the input is too large.
+- A function reads its deadline from `lazycloud.current_task_deadline()` in
+  Python and `ctx.Deadline()` in Go. Stop early and save progress before it.
 - A preempted attempt requeues without spending a retry. A task preempted
   too often fails.
 
@@ -36,6 +38,12 @@ lazycloud.FunctionOptions{Timeout: 10 * time.Minute, Retries: new(2), RetryDelay
 For hours of work, set a timeout that covers it. No `retries` avoids repeating
 it, and `preemptible` off keeps the machine. Save checkpoints to a volume so a
 new run resumes instead of starting over.
+
+## Clean up
+
+`on_stop` flushes a buffer or closes a client when a container is told to stop.
+It has two seconds, and a container that crashed or was killed never runs it.
+Save what must last in the call itself.
 
 ## Outside calls
 

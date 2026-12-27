@@ -51,7 +51,8 @@ that seeds a volume goes behind `if __name__ == "__main__":` in Python, or in th
 function you pass to `lazycloud.Main` in Go, so deploying never uploads.
 
 Pass large inputs and outputs as a volume path or an artifact ID, not as an
-argument or a return value.
+argument or a return value. A small file or image can be a parameter,
+`schema.File()` and `schema.Image()` in Python and `File` and `ImageFile` in Go.
 
 ## Artifacts
 

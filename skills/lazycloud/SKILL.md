@@ -88,9 +88,14 @@ is one JSON document and a failure exits nonzero.
 | Pause, resume or delete an app | `lazycloud app pause`, `app resume`, `app delete` |
 | Find a run and its result | `lazycloud task list`, `task show ID`, `task result ID` |
 | Read logs | `lazycloud task logs ID`, `logs --deployment NAME` |
+| See an endpoint's requests | `lazycloud requests list APP`, `requests logs ID` |
 | Look at running containers | `lazycloud container list` |
 | Move files in volumes | `lazycloud ls`, `cp`, `mv`, `rm` |
 | List secret names | `lazycloud secret list` |
+
+Commands that delete stored data, a whole app or a connection ask first, and
+fail where nobody can answer. Pass `--yes` only when the person agreed to that
+deletion.
 
 `--help` on any command lists its options. The other skills cover how to
 structure, test, review and ship the project; this one covers LazyCloud
@@ -148,6 +153,12 @@ person says yes, and carry on without it when they say no.
 - `max_pending_tasks` is small, and `.map()` submits every input at once.
 - Functions retry, so one call can run several times. Endpoints don't.
 - A function's timeout is long and an endpoint's is short.
+- A scheduled run passes no arguments. A deploy refuses a `cron` function with
+  a parameter that has no default.
+- A pod starts on its first connection, not at deploy. `keep_warm` of -1 keeps
+  one up.
+- App names take lowercase letters, digits and underscores, never hyphens.
+- A datetime argument needs an offset.
 - CPU and memory start tiny. Set both for real work.
 - Capacity is preemptible. A reclaimed call starts over.
 - Endpoints need a bearer token unless `authorized` is off.
@@ -168,6 +179,8 @@ The current numbers are in
 - Python packages go in the image too: `Image.from_uv(".")` installs exactly
   what `uv.lock` pins. Import a package that only exists in the image inside
   the function.
+- A Go image takes Python too, for a script the workload starts:
+  `Image{Python: "3.12", PythonPackages: []string{"httpx"}}`.
 - Go packages are compiled into the program, without cgo. Pass the handler's
   `ctx` to everything it calls. Where one process serves several calls, as an
   endpoint does, log to `lazycloud.Output(ctx)` or `slog.InfoContext(ctx, ...)`

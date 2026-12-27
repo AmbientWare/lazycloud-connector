@@ -34,9 +34,10 @@ for size, err := range processPage.Map(ctx, pages) {
   at a time.
 - `max_pending_tasks` must be at least the batch size, because `.map()`
   submits everything at once.
-- `.map()` yields `None` for a failed input in Python and its error in Go. When
-  every item must succeed, start the calls with `spawn_map()` and collect them
-  with `gather`, which fails when one did.
+- A failed input raises in Python when the loop reaches it, while the others
+  still run. `return_exceptions=True` yields the error in its place, as Go
+  always does. When every item must succeed, start the calls with `spawn_map()`
+  and collect them with `gather`, which fails when one did.
 - One call per container (`tasks_per_container=1`) keeps a crash or an
   out-of-memory kill to one input.
 - Each call writes its own output path. See [storage](storage.md).

@@ -36,8 +36,9 @@ both the response and the schema typed clients use.
   map. Name `methods` explicitly.
 - Answer fast. Work longer than a few seconds goes to a function with
   `.spawn()`, and the endpoint returns the task ID. The caller collects the
-  result with the task ID or a `callback_url`. A request that outlives
-  the endpoint's timeout fails.
+  result with the task ID or a `callback_url`. A request past the endpoint's
+  timeout gets `504`, and one that found no free slot in that time `503`. A
+  handler that fails answers `500`.
 - Keep the token requirement. Turning `authorized` off makes the URL public,
   so do it only when your own code checks who is calling, as a webhook
   receiver does by verifying a signature.
@@ -67,8 +68,6 @@ var service = app.Web("service", routes()) // routes returns an http.Handler
 In Python, assign the FastAPI app to a module-level name before wrapping it. An
 app built inline fails at import in the container. FastAPI must also be
 installed locally (`uv add fastapi`), because the CLI imports the file.
-ASGI options are `concurrent_requests` and `keep_warm_seconds` where an
-endpoint has `concurrency` and `keep_warm`.
 
 ## Load
 
@@ -84,6 +83,9 @@ An endpoint starts as one process serving one request at a time. Past
 - Another project: `lazycloud app export page_stats` writes a typed Python
   client, and `--language go` a Go one. Either calls an app written in either.
   Export again after a contract change.
+- One function of another app, without an export:
+  `lookup("page_stats", "analyze_page", returns=PageStats)` in Python and
+  `lazycloud.Lookup[PageInput, PageStats]("page_stats", "analyze_page")` in Go.
 - Anything else: HTTPS with `Authorization: Bearer <access token>`.
 
 ## Callbacks
