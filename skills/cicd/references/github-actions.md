@@ -24,13 +24,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
-        with:
-          version: "0.11.29"
-      - run: uv sync --locked
-      - run: uv run ruff format --check
-      - run: uv run ruff check
-      - run: uv run pytest
+      # the check steps for the project's language, below
 
   deploy:
     needs: checks
@@ -47,12 +41,41 @@ jobs:
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
           version: "0.11.29"
-      - run: uv sync --locked
-      - run: uv run lazycloud deploy app
+      - run: uv tool install "lazycloud-client==YOUR_LAZYCLOUD_VERSION"
+      - run: lazycloud deploy
         env:
           LAZYCLOUD_TOKEN: YOUR_LAZYCLOUD_TOKEN_SECRET
           LAZYCLOUD_WORKSPACE: ${{ vars.LAZYCLOUD_WORKSPACE }}
 ```
+
+The check steps of a Python project:
+
+```yaml
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: "0.11.29"
+      - run: uv sync --locked
+      - run: uv run ruff format --check
+      - run: uv run ruff check
+      - run: uv run pytest
+```
+
+The check steps of a Go project:
+
+```yaml
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: go mod tidy -diff
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test ./...
+```
+
+The CLI installs with uv for either language. It runs a Python program in the
+project's own environment, with what `uv.lock` pins. It compiles a Go program
+with the `go` command, so a Go project repeats the `setup-go` step in the deploy
+job, before the deploy.
 
 Change these to fit the project:
 
@@ -60,14 +83,17 @@ Change these to fit the project:
   `LAZYCLOUD_TOKEN` secret from the `secrets` context, written like the
   `vars` line under it. The workflow never holds the token itself.
 - `main`, where the main branch has another name.
-- `app`, the module that holds the `App`.
+- `YOUR_LAZYCLOUD_VERSION`, to what `lazycloud --version` prints on the
+  developer's machine. Upgrade it together with the project's SDK.
+- `lazycloud deploy`, where the app isn't in the root file named `app`. It then
+  names the file, as in `lazycloud deploy billing.app`.
 - The check commands, to the ones the project runs locally.
 - `version`, to what `uv --version` prints on the developer's machine.
 - The action versions, to the current releases. Look up the commit SHA of
   the release tag instead of copying the one above.
 
-uv reads the Python version from `.python-version` or `pyproject.toml`, so
-the workflow doesn't name one.
+uv reads the Python version from `.python-version` or `pyproject.toml`, and
+`setup-go` reads Go's from `go.mod`, so the workflow names neither.
 
 ## Set up the environment
 
@@ -133,14 +159,15 @@ on:
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
           version: "0.11.29"
-      - run: uv sync --locked
-      - run: uv run lazycloud deploy app
+      - run: uv tool install "lazycloud-client==YOUR_LAZYCLOUD_VERSION"
+      - run: lazycloud deploy
         env:
           LAZYCLOUD_TOKEN: YOUR_LAZYCLOUD_TOKEN_SECRET
           LAZYCLOUD_WORKSPACE: ${{ vars.LAZYCLOUD_WORKSPACE }}
 ```
 
-`YOUR_LAZYCLOUD_TOKEN_SECRET` is replaced here as in the first workflow.
+The placeholders are replaced here as in the first workflow, and a Go project
+adds `setup-go` here too.
 One job serves both stages. The tag's prefix picks the environment, and the
 environment supplies that stage's token and workspace. `fetch-depth: 0`
 fetches the main branch and the tags the guard step reads.

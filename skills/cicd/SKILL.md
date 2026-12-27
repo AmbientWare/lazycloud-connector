@@ -18,13 +18,13 @@ The workflow and the setup commands are in
 
 - Read the workflows the repository already has and extend them. A second
   pipeline that runs the same checks is a second copy.
-- Find the commands the project runs locally, in `AGENTS.md` and
-  `pyproject.toml`. CI runs those commands and no others.
-- Find the module that holds the `App`. The deploy names that module, so it
-  covers every workload.
-- Run `uv run lazycloud workspace list` and show the person the workspaces
+- Find the commands the project runs locally, in `AGENTS.md`, `pyproject.toml`
+  or a `Makefile`. CI runs those commands and no others.
+- Find the file that defines the app. A root file named `app` needs no name in
+  the deploy, and any other file is named, so the deploy covers every workload.
+- Run `lazycloud workspace list` and show the person the workspaces
   they have. Ask which one each stage deploys to, and offer the choice
-  below. A missing one comes from `uv run lazycloud workspace create
+  below. A missing one comes from `lazycloud workspace create
   <name>`, which needs an administrator and switches the CLI to the new
   workspace, so the person runs it.
 
@@ -50,15 +50,15 @@ production tag. The person cuts the tags. Cut one for them only when asked.
 
 ## Checks
 
-- Install with `uv sync --locked`, so a stale `uv.lock` fails the run
-  instead of resolving new versions.
+- A stale lockfile fails the run instead of resolving new versions:
+  `uv sync --locked` in Python, `go mod tidy -diff` in Go.
 - Run the formatter in check mode, the linter and the tests as separate
   steps. A failure then names the step.
 - The checks job holds no LazyCloud token. Tests that need the cloud are
   not part of it.
 - A newer push to a pull request cancels the run for the older one.
-- Pin the uv version, and pin every action that GitHub doesn't publish to a
-  commit SHA with its version in a comment.
+- Pin the uv and CLI versions, and pin every action that GitHub doesn't publish
+  to a commit SHA with its version in a comment.
 
 ## Deploys
 
@@ -67,8 +67,8 @@ production tag. The person cuts the tags. Cut one for them only when asked.
 - One deploy runs at a time per stage, and a running deploy is never
   cancelled. The reference sets this with `concurrency`. When several
   deploys wait, GitHub runs the newest and drops the others.
-- `uv run lazycloud deploy <module>` exits nonzero on failure, which fails
-  the run. Don't wrap it in a retry.
+- `lazycloud deploy` exits nonzero on failure, which fails the run. Don't wrap
+  it in a retry.
 - `--prune` deletes workloads the code no longer declares. Add it only
   after the person agrees, and only when the deploy names the whole app.
 - The deploy doesn't set workload secrets. Workspaces share nothing, so
@@ -105,7 +105,7 @@ production tag. The person cuts the tags. Cut one for them only when asked.
 A workflow file that hasn't run is unproven.
 
 1. Open a pull request and read the checks run: `gh pr checks --watch`.
-2. Note the versions `uv run lazycloud deployment list --workspace <name>`
+2. Note the versions `lazycloud deployment list --workspace <name>`
    prints before the first deploy.
 3. After the merge or the tag, find the run with `gh run list --limit 1`
    and read it: `gh run watch <run-id> --exit-status`, and
@@ -118,8 +118,8 @@ Say which of these you did not see pass.
 ## When a run fails
 
 - A check fails in CI and passes locally. Run the exact command from the
-  workflow. The usual causes are an uncommitted `uv.lock`, a file that isn't
-  tracked, and a test that depends on the machine.
+  workflow. The usual causes are an uncommitted `uv.lock` or `go.sum`, a file
+  that isn't tracked, and a test that depends on the machine.
 - The deploy fails with a sign-in or workspace error. The token expired, the
   secret is missing from the environment, or `LAZYCLOUD_WORKSPACE` names a
   workspace the token can't reach.
