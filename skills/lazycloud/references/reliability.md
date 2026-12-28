@@ -13,7 +13,7 @@ Write every function so a second run is harmless.
 ## Settings
 
 ```python
-@app.function(timeout_seconds=600, retries=2, retry_delay_seconds=30)
+@app.function(timeout=600, retries=2, retry_delay=30)
 ```
 
 ```go

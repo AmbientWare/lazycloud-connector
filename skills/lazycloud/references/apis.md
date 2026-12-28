@@ -10,7 +10,7 @@ class AnalysisStarted(BaseModel):
 @app.endpoint(name="analyze", route="/analyze", methods=["POST"])
 def analyze(url: str) -> AnalysisStarted:
     call = analyze_page.spawn(url)
-    return AnalysisStarted(task_id=call.task_id)
+    return AnalysisStarted(task_id=call.id)
 ```
 
 ```go
@@ -45,7 +45,7 @@ both the response and the schema typed clients use.
 - Validate at the edge. Typed arguments reject bad input before your code
   runs. Check sizes and ranges too.
 - Use status codes that mean what happened, and 5xx only for our failure. Set
-  one with a `(body, status)` tuple in Python or `lazycloud.Reply` in Go.
+  one with `lazycloud.Reply`, such as `Reply(body, status_code=404)` in Python.
 - Paginate every list, and take a limit with a maximum.
 - A write that a client may retry takes an idempotency key, or is keyed on
   its input so the second call changes nothing.
@@ -58,11 +58,11 @@ both the response and the schema typed clients use.
 
 ```python
 api = FastAPI()
-service = app.asgi(name="service", image=Image().add_python_packages(["fastapi"]))(api)
+service = app.web("service", image=Image(python_packages=["fastapi"]))(api)
 ```
 
 ```go
-var service = app.Web("service", routes()) // routes returns an http.Handler
+var service = app.Web("service", routes(), lazycloud.WebOptions{}) // routes returns an http.Handler
 ```
 
 In Python, assign the FastAPI app to a module-level name before wrapping it. An
@@ -82,7 +82,7 @@ An endpoint starts as one process serving one request at a time. Past
   `analyze.Request(ctx, in)` in Go. It uses the `lazycloud login` sign-in.
 - Another project: `lazycloud app export page_stats` writes a typed Python
   client, and `--language go` a Go one. Either calls an app written in either.
-  Export again after a contract change.
+  Export again when a workload's inputs or result change.
 - One function of another app, without an export:
   `lookup("page_stats", "analyze_page", returns=PageStats)` in Python and
   `lazycloud.Lookup[PageInput, PageStats]("page_stats", "analyze_page")` in Go.

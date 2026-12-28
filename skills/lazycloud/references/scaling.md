@@ -19,7 +19,7 @@ sizes = list(process_page.map([(url,) for url in urls]))
 ```go
 var processPage = app.Function("process_page", process, lazycloud.FunctionOptions{
 	MaxPendingTasks: 5000,
-	Autoscaler:      &lazycloud.Autoscaler{MaxContainers: 50, TasksPerContainer: 1},
+	Autoscaler:      &lazycloud.Autoscaler{MaxContainers: new(50), TasksPerContainer: 1},
 })
 
 for size, err := range processPage.Map(ctx, pages) {

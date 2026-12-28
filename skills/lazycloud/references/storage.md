@@ -36,7 +36,7 @@ Object storage sits behind it, which sets the rules:
   closes it.
 - Two writers to one path don't merge and the last close wins. Give each call
   its own path, such as `/reports/<task-id>.json`. The ID is
-  `lazycloud.current_task_id()` in Python and `lazycloud.TaskID(ctx)` in Go.
+  `lazycloud.current_task_id()`.
 - There are no locks. Take turns through a queue or a map.
 - Appending to a large file rewrites it. Write many small files.
 - Write to `name.part`, then rename, so no reader sees half a file.
@@ -57,8 +57,8 @@ argument or a return value. A small file or image can be a parameter,
 ## Artifacts
 
 Saving an `Artifact` keeps a task's file after the container stops, and
-`public_url()` shares it. Artifacts expire with the plan's retention window, so
-anything kept longer goes in a volume.
+`public_url()` on what `save()` returns shares it. Artifacts expire with the
+plan's retention window, so anything kept longer goes in a volume.
 
 ## Queues and maps
 
@@ -73,7 +73,7 @@ anything kept longer goes in a volume.
 ## A database
 
 List a managed database in the workload's `databases` option and read its URL
-from it, `db.url` in Python and `db.URL()` in Go. Keep the URL of your own in a
+from `db.url` (`db.URL()` in Go). Keep the URL of your own in a
 secret. Connect in one module and open the connection in `on_start`, once per
 container. Every container holds its own
 connections, so `max_containers` times the pool size must fit under the

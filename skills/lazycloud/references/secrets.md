@@ -32,12 +32,11 @@ lazycloud secret create SERVICE_API_KEY "$SERVICE_API_KEY"
   image, a log line, a commit or a chat message. Ask the person to set it
   themselves instead of pasting a key to you.
 - List a secret only on the workloads that use it.
-- Never print or return a secret. In Python the record `set()` returns contains
-  the value, so don't log it either.
-- Rotating is `lazycloud secret modify` with a new value, then redeploying so
+- Never print or return a secret.
+- Rotating is `lazycloud secret update` with a new value, then redeploying so
   new containers get it.
-- Build-time credentials are the image's own secrets, `with_secrets` in Python
-  and `Secrets` in Go, which stay out of the image and its history.
+- Build-time credentials are the image's own `secrets`, which stay out of the image
+  and its history.
 - A private registry signs in through the image's `credentials`, which name the
   variables that hold its sign-in where the deploy runs.
 - `.env` never uploads. Don't work around that by renaming it.

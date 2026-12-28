@@ -54,7 +54,7 @@ production tag. The person cuts the tags. Cut one for them only when asked.
   `uv sync --locked` in Python, `go mod tidy -diff` in Go.
 - Run the formatter in check mode, the linter and the tests as separate
   steps. A failure then names the step.
-- The checks job holds no LazyCloud token. Tests that need the cloud are
+- The checks job holds no access token. Tests that need the cloud are
   not part of it.
 - A newer push to a pull request cancels the run for the older one.
 - Pin the uv and CLI versions, and pin every action that GitHub doesn't publish
@@ -105,13 +105,13 @@ production tag. The person cuts the tags. Cut one for them only when asked.
 A workflow file that hasn't run is unproven.
 
 1. Open a pull request and read the checks run: `gh pr checks --watch`.
-2. Note the versions `lazycloud deployment list --workspace <name>`
+2. Note the versions `lazycloud workload list --workspace <name>`
    prints before the first deploy.
 3. After the merge or the tag, find the run with `gh run list --limit 1`
    and read it: `gh run watch <run-id> --exit-status`, and
    `gh run view <run-id> --log-failed` when it fails. With two stages, ask
    the person to cut the first staging tag.
-4. Run `deployment list` again and see new versions.
+4. Run `workload list` again and see new versions.
 
 Say which of these you did not see pass.
 

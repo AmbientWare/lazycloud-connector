@@ -23,7 +23,7 @@ from lazycloud import App
 app = App("pages")
 
 
-@app.function(memory="512Mi", timeout_seconds=120)
+@app.function(memory="512Mi", timeout=120)
 def count_words(text: str) -> int:
     return len(text.split())
 ```
@@ -70,8 +70,8 @@ so a deploy makes the cloud match the code.
 3. `lazycloud serve app:NAME` keeps a preview up and syncs each saved file.
    Use it while editing an endpoint.
 4. `lazycloud deploy` keeps everything in the file named `app` running. Add
-   `--diff` to preview and `--prune` to remove workloads the code no longer
-   declares.
+   `--plan` to see what would change, and `--prune` to delete workloads the code no
+   longer declares.
 
 `app:count_words` is a file and the name a workload was registered with.
 `billing.app:count_words` is one in the folder `billing`. Every command is the
@@ -86,14 +86,15 @@ is one JSON document and a failure exits nonzero.
 | --- | --- |
 | See what is deployed | `lazycloud app list`, `app show NAME` |
 | Pause, resume or delete an app | `lazycloud app pause`, `app resume`, `app delete` |
-| Find a run and its result | `lazycloud task list`, `task show ID`, `task result ID` |
-| Read logs | `lazycloud task logs ID`, `logs --deployment NAME` |
-| See an endpoint's requests | `lazycloud requests list APP`, `requests logs ID` |
+| Find a call and its result | `lazycloud task list`, `task show ID`, `task result ID` |
+| Read logs | `lazycloud task logs ID`, `workload logs NAME` |
+| See an endpoint's requests | `lazycloud request list --app APP`, `request logs ID` |
+| Stop, start or delete one workload | `lazycloud workload stop NAME`, `workload start`, `workload delete` |
 | Look at running containers | `lazycloud container list` |
-| Move files in volumes | `lazycloud ls`, `cp`, `mv`, `rm` |
+| Move files in volumes | `lazycloud volume ls`, `cp`, `mv`, `rm` |
 | List secret names | `lazycloud secret list` |
 
-Commands that delete stored data, a whole app or a connection ask first, and
+Commands that delete something or drop a connection ask first, and
 fail where nobody can answer. Pass `--yes` only when the person agreed to that
 deletion.
 
@@ -135,15 +136,16 @@ person says yes, and carry on without it when they say no.
 
 ## Pick the workload
 
-| Need | Python | Go |
-| --- | --- | --- |
-| Background work, batch jobs, GPU tasks | `@app.function` | `app.Function` |
-| The same on a timer, in UTC | the `cron` option | the `Cron` option |
-| One HTTP route backed by a function | `@app.endpoint` | `app.Endpoint` |
-| A whole web app, or streaming | `app.asgi`, for FastAPI or Starlette | `app.Web`, for any `http.Handler` |
-| WebSocket messages | `@app.realtime` | `app.Realtime` |
-| A server command you already have | `app.pod` | `app.Pod` |
-| A container your code drives | `app.sandbox` | `app.Sandbox` |
+| Need | Use |
+| --- | --- |
+| Background work, batch jobs, GPU tasks | `app.function` |
+| The same on a timer, in UTC | its `cron` option |
+| One HTTP route backed by a function | `app.endpoint` |
+| A whole web app, or streaming | `app.web`: FastAPI or Starlette in Python, any `http.Handler` in Go |
+| WebSocket messages | `app.realtime` |
+| A server command you already have | `app.pod` |
+| A container a person works in over SSH | `app.devbox` |
+| A container your code drives | `app.sandbox` |
 
 ## Defaults that surprise
 
@@ -161,7 +163,7 @@ person says yes, and carry on without it when they say no.
 - A datetime argument needs an offset.
 - CPU and memory start tiny. Set both for real work.
 - Capacity is preemptible. A reclaimed call starts over.
-- Endpoints need a bearer token unless `authorized` is off.
+- Endpoints need an access token unless `authorized` is off.
 - Arguments and results have a size cap.
 
 The current numbers are in
@@ -180,7 +182,7 @@ The current numbers are in
   what `uv.lock` pins. Import a package that only exists in the image inside
   the function.
 - A Go image takes Python too, for a script the workload starts:
-  `Image{Python: "3.12", PythonPackages: []string{"httpx"}}`.
+  `Image{PythonVersion: "3.12", PythonPackages: []string{"httpx"}}`.
 - Go packages are compiled into the program, without cgo. Pass the handler's
   `ctx` to everything it calls. Where one process serves several calls, as an
   endpoint does, log to `lazycloud.Output(ctx)` or `slog.InfoContext(ctx, ...)`
