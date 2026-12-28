@@ -201,6 +201,9 @@ The current numbers are in
 | Timeouts and retries | [reliability](references/reliability.md) |
 | Something failed or is slow | [debugging](references/debugging.md) |
 
+`lazycloud example list` names complete projects in Python and Go to start from or
+copy a pattern from, and links to their source.
+
 Option names and everything else are in the docs. Any page reads as Markdown
 with `.md` appended, for example
 `https://docs.lazycloud.dev/concepts/resources.md`, and

@@ -34,6 +34,7 @@ Codex:
 
 ```bash
 codex plugin marketplace add AmbientWare/lazycloud-connector
+codex plugin add lazycloud@lazycloud
 ```
 
 ## Where it works
@@ -70,6 +71,12 @@ a deploy and reads results and logs. See the
 | `commits` | Before committing, opening a pull request or cutting a version. |
 | `review` | Before opening a pull request or calling a change done. |
 | `cicd` | Before adding or changing a pipeline, and when a run fails. |
+
+## Releases and support
+
+LazyCloud publishes this repository with each release, under that release's
+version, so it takes no pull requests. Send questions and problems to
+support@lazycloud.dev.
 
 ## License
 

@@ -1,7 +1,7 @@
 {
   "name": "lazycloud",
   "displayName": "LazyCloud",
-  "version": "0.4.0",
+  "version": "0.2.42",
   "description": "Skills for building, running and deploying Python and Go code on LazyCloud's cloud CPUs and GPUs with the lazycloud CLI. With your approval, the agent can install the CLI, add the SDK to a project and copy these skills and rules into it.",
   "author": {
     "name": "AmbientWare",
